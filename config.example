@@ -1,3 +1,4 @@
-# ←←← COPY THIS FILE TO "config" AND PUT YOUR EMAIL →→→
-# Works with Gmail, Outlook, Yahoo, ProtonMail, etc.
-EMAIL="alerts@weitdev.com"
+# Optional: copy this file to "config" to enable Pushover notifications via pushover.sh
+# Never commit the real "config" file.
+PUSHOVER_TOKEN=""
+PUSHOVER_USER=""

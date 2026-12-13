@@ -1,17 +1,18 @@
-#!/bin/bash
-THRESHOLD=1
-LOGFILE="/tmp/disk-watcher.log"
-
+#!/usr/bin/env bash
+# disk-watcher.sh - log any filesystem above THRESHOLD % used (default 85).
+# disk-watcher.sh: log any filesystem above THRESHOLD % used.
+set -euo pipefail
+THRESHOLD="${THRESHOLD:-85}"
+LOGFILE="${LOGFILE:-/tmp/disk-watcher.log}"
+alert=false
 echo "=== Disk check $(date) ===" >> "$LOGFILE"
-
-ALERT=false
-df -P | tail -n +2 | while read -r DEV TOTAL USED AVAIL USE MOUNT; do
-  USE_PERCENT=${USE%?}
-  if (( USE_PERCENT > THRESHOLD )); then
-    echo "ALERT: $MOUNT ($DEV) at ${USE_PERCENT}%" | tee -a "$LOGFILE"
-    ALERT=true
+while read -r dev _ _ _ use mount; do
+  pct="${use%\%}"
+  if (( pct > THRESHOLD )); then
+    echo "ALERT: $mount ($dev) at ${pct}%" | tee -a "$LOGFILE"
+    alert=true
   fi
-done
-
-$ALERT || echo "All good – everything below ${THRESHOLD}%" | tee -a "$LOGFILE"
+done < <(df -P -x tmpfs -x devtmpfs -x squashfs -x iso9660 | tail -n +2)
+$alert || echo "All good: everything below ${THRESHOLD}%" | tee -a "$LOGFILE"
 echo "----------------------------------" >> "$LOGFILE"
+$alert && exit 1 || exit 0   # non-zero exit lets cron/monitoring react
